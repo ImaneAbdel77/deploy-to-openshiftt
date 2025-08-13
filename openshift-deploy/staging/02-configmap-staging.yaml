@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: configmap-staging
+  namespace: imaneabdel77-dev
+  labels:
+    environment: staging
+data:
+  ENVIRONMENT: "STAGING"
+  LOG_LEVEL: "DEBUG"
+  ENABLE_SWAGGER: "true"
+  DISABLE_EMAILS: "true"
+  DATABASE_POOL_SIZE: "5"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgresql-staging:5432/sampledb"
+  SPRING_DATASOURCE_USERNAME: "springuser"
+  BANNER_MESSAGE: "ENVIRONNEMENT DE TEST - NE PAS UTILISER EN PRODUCTION"

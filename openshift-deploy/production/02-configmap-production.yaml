@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: configmap-production
+  namespace: imaneabdel77-dev
+  labels:
+    environment: production
+data:
+  ENVIRONMENT: "PRODUCTION"
+  LOG_LEVEL: "DEBUG"
+  ENABLE_SWAGGER: "true"
+  DISABLE_EMAILS: "true"
+  DATABASE_POOL_SIZE: "5"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgresql-production:5432/sampledbb"
+  SPRING_DATASOURCE_USERNAME: "springuserprod"

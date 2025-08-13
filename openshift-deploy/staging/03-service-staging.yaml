@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: projet1devsecops-staging
+  namespace: imaneabdel77-dev
+  labels:
+    app: projet1devsecops
+    environment: staging
+spec:
+  selector:
+    app: projet1devsecops
+    environment: staging
+  ports:
+    - name: http   # ce nom doit corresp à ce qu utilise la Route
+      port: 9092   # port exposé pour les autres services ,routes
+      targetPort: 9092  # port sur lequel tourne tomcatiiiiii
+  type: ClusterIP

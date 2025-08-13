@@ -1,0 +1,24 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: projet1devsecops-staging
+  namespace: imaneabdel77-dev
+  labels:
+    app: projet1devsecops
+    environment: staging
+  annotations:
+    # Sécurisation staging
+    haproxy.router.openshift.io/set-header: |
+      X-Robots-Tag "noindex, nofollow"
+      X-Environment "STAGING"
+      X-Frame-Options "DENY"
+    haproxy.router.openshift.io/ip_whitelist: "196.75.55.185/32"  # Adresse IP publique de ton Mac
+spec:
+  to:
+    kind: Service
+    name: projet1devsecops-staging
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

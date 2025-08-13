@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: projet1devsecops-production
+  namespace: imaneabdel77-dev
+  labels:
+    app: projet1devsecops
+    environment: production
+    version: production
+spec:
+  replicas: 2  
+  selector:
+    matchLabels:
+      app: projet1devsecops
+      environment: production
+  template:
+    metadata:
+      labels:
+        app: projet1devsecops
+        environment: production
+        version: production
+    spec:
+      containers:
+      - name: projet1devsecops
+        image: registry.gitlab.com/imaneabdel77/nom-repo/projet1devsecops:BUILD_TAG
+        ports:
+        - containerPort: 9092
+        env:
+        - name: SPRING_DATASOURCE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: configmap-production
+              key: SPRING_DATASOURCE_URL
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: configmap-production
+              key: SPRING_DATASOURCE_USERNAME
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: secret-production
+              key: SPRING_DATASOURCE_PASSWORD
+        - name: SPRING_PROFILES_ACTIVE
+          value: "production"
+        - name: ENVIRONMENT
+          value: "PRODUCTION"
+        - name: LOG_LEVEL
+          value: "INFO"  # faut mettre ici INFO au contraire de staging DEBUG
+        - name: APP_NAME
+          value: "projet1devsecops - PRODUCTION"
+        resources:
+          requests:
+            memory: "512Mi"  # doit etre doublé par rapport au staging
+            cpu: "500m"  # doit etre doublé par rapport au staging
+          limits:
+            memory: "1Gi"  # doit etre doublé par rapport au staging
+            cpu: "1000m"  # doit etre doublé par rapport au staging
+      imagePullSecrets:
+      - name: app-gitlab-secret 
+

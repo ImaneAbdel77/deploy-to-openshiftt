@@ -1,0 +1,25 @@
+apiVersion: route.openshift.io/v1  # Version de l api
+kind: Route                        
+
+metadata:
+  name: projet1devsecops-production  
+  labels:                              
+    app: projet1devsecops          # Nom de l'application
+    environment: production             
+  annotations:                        
+    # Ajout d'en-têtes HTTP de sécurité via le routeur HAProxy d'OpenShift
+    haproxy.router.openshift.io/set-header: |
+      X-Frame-Options "SAMEORIGIN"       # Empêche l'inclusion dans un iframe externe (clickjacking)
+      X-Content-Type-Options "nosniff"   # Empêche la détection automatique du type MIME
+      X-XSS-Protection "1; mode=block"   # Active la protection XSS côté navigateur
+      Strict-Transport-Security "max-age=31536000; includeSubDomains" # Force HTTPS pendant 1 an
+
+spec:
+  to:
+    kind: Service                        # La route pointe vers un Service interne
+    name: projet1devsecops-production # Nom du Service cible
+  port:
+    targetPort: http                     # Port défini dans le service cible
+  tls:
+    termination: edge                    # Terminaison TLS au niveau du routeur OpenShift
+    insecureEdgeTerminationPolicy: Redirect  # Redirige automatiquement HTTP vers HTTPS

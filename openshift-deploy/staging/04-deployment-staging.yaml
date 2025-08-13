@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: projet1devsecops-staging
+  namespace: imaneabdel77-dev
+  labels:
+    app: projet1devsecops
+    environment: staging
+    version: staging
+spec:
+  replicas: 1  
+  selector:
+    matchLabels:
+      app: projet1devsecops
+      environment: staging
+  template:
+    metadata:
+      labels:
+        app: projet1devsecops
+        environment: staging
+        version: staging
+    spec:
+      containers:
+      - name: projet1devsecops
+        image: registry.gitlab.com/imaneabdel77/nom-repo/projet1devsecops:BUILD_TAG
+        ports:
+        - containerPort: 9092
+        env:
+        - name: SPRING_DATASOURCE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: configmap-staging
+              key: SPRING_DATASOURCE_URL
+        - name: SPRING_DATASOURCE_USERNAME
+          valueFrom:
+            configMapKeyRef:
+              name: configmap-staging
+              key: SPRING_DATASOURCE_USERNAME
+        - name: SPRING_DATASOURCE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: secret-staging
+              key: SPRING_DATASOURCE_PASSWORD
+        - name: SPRING_PROFILES_ACTIVE
+          value: "staging"
+        - name: ENVIRONMENT
+          value: "STAGING"
+        - name: LOG_LEVEL
+          value: "DEBUG"
+        - name: APP_NAME
+          value: "projet1devsecops - STAGING"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      imagePullSecrets:
+      - name: app-gitlab-secret    

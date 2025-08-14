@@ -6,7 +6,8 @@ Ce projet met en place un pipeline CI/CD automatisé qui :
 2. Analyse le code avec SonarQube
 3. Construit et pousse une image Docker
 4. Scanne l’image pour les vulnérabilités avec Trivy
-5. Déploie automatiquement sur OpenShift (staging → production)
+5. **Scanne l’application déployée avec OWASP ZAP** (staging)
+6. Déploie automatiquement sur OpenShift (staging → production)
 
 ---
 
@@ -31,6 +32,7 @@ Le **Red Hat OpenShift Sandbox** est un environnement gratuit pour tester.
 - **OC CLI** (OpenShift Command Line)
 - **Trivy**
 - **SonarQube**
+- **Zap OWASP**
 - **Jenkins** (avec plugins Pipeline, Git, Docker, SonarQube, Credentials Binding)
 
 📌 Vous devez avoir accès à ton VM via SSH pour exécuter et gérer le pipeline.  
@@ -82,7 +84,8 @@ Quand vous lancez le pipeline :
 5. Scanne avec Trivy
 6. Met à jour les manifests OpenShift
 7. Déploie en staging sur OpenShift Sandbox
-8. Demande validation avant déploiement en production
+8. Effectue un scan de sécurité OWASP ZAP sur l’URL staging (attente de 60 secondes avant le scan)
+9. Demande validation avant déploiement en production
 
 
 

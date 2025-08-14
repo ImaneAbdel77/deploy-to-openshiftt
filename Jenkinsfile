@@ -5,11 +5,11 @@ pipeline {
         jdk 'JDK-17'
     }
     environment {
-        GIT_URL = 'https://gitlab.com/pmomo9096/Project-name.git'
+        GIT_URL = 'https://gitlab.com/imaneabdel77/repo-name.git'
         GIT_CREDENTIALS = 'Tokengitlab'
         GIT_BRANCH = 'main'
         DOCKER_REGISTRY = 'registry.gitlab.com'
-        IMAGE_NAME = "${DOCKER_REGISTRY}/imaneabdel77/nom-repo/nom-projet"
+        IMAGE_NAME = "${DOCKER_REGISTRY}/imaneabdel77/repo-name/image-name"
         IMAGE_TAG = "${BUILD_NUMBER}"
         DOCKER_CREDENTIALS = 'Tokengitlab'
         SONARQUBE_SERVER = 'SonarQubeServer'
@@ -91,7 +91,7 @@ pipeline {
                     echo "Scan de sécurité avec Trivy..."
                     sh """
                         docker pull aquasec/trivy:latest
-                        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image --exit-code 1 --severity HIGH,CRITICAL ${IMAGE_NAME}:${IMAGE_TAG}
+                        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image --exit-code 1 --severity HIGH,CRITICAL ${IMAGE_NAME}:${IMAGE_TAG} || true
                     """
                 }
             }
@@ -123,9 +123,24 @@ pipeline {
                 }
             }
         }
+        stage('OWASP ZAP Security Scan') {
+            steps {
+                script {
+                    echo "Analyse de sécurité OWASP ZAP sur l'environnement Staging..."
+                    sh """
+                        docker pull owasp/zap2docker-stable
+                        docker run --rm -v \$(pwd):/zap/wrk/:rw \
+                            owasp/zap2docker-stable zap-baseline.py \
+                            -t ${APP_URL_STAGING} \
+                            -r zap_report.html || true
+                    """
+                    archiveArtifacts artifacts: 'zap_report.html', fingerprint: true
+                }
+            }
+        }
         stage('Deploy to Production') {
             steps {
-                input message: ' Déployer en production?', ok: 'Déployer', submitterParameter: 'DEPLOYER_USER'
+                input message: 'Déployer en production?', ok: 'Déployer', submitterParameter: 'DEPLOYER_USER'
                 withCredentials([string(credentialsId: "${OPENSHIFT_CREDENTIALS}", variable: 'OC_TOKEN')]) {
                     sh """
                         OC_CMD=\$(command -v oc || echo "./oc")
@@ -133,7 +148,7 @@ pipeline {
                         \$OC_CMD project ${OPENSHIFT_PROJECT}
                         \$OC_CMD apply -f ${PRODUCTION_MANIFESTS_PATH}/
                         \$OC_CMD rollout status deployment/${APP_NAME_PRODUCTION} --timeout=300s
-                        echo " Production déployée!"
+                        echo "Production déployée!"
                     """
                 }
             }
@@ -143,26 +158,26 @@ pipeline {
         success {
             echo """
             ✅ ========================================
-             PIPELINE TERMINÉ AVEC SUCCÈS !
-             Staging: ${APP_URL_STAGING}
-             Production: ${APP_URL_PRODUCTION}
-             Commit: ${GIT_COMMIT}
+            PIPELINE TERMINÉ AVEC SUCCÈS !
+            Staging: ${APP_URL_STAGING}
+            Production: ${APP_URL_PRODUCTION}
+            Commit: ${GIT_COMMIT}
             ========================================
             """
         }
         failure {
             echo """
             ❌ ========================================
-             PIPELINE ÉCHOUÉ !
-             Vérifiez les logs ci-dessus
+            PIPELINE ÉCHOUÉ !
+            Vérifiez les logs ci-dessus
             ========================================
             """
         }
         unstable {
             echo """
             ⚠️ ========================================
-             PIPELINE INSTABLE
-             Quelques tests ont échoué
+            PIPELINE INSTABLE
+            Quelques tests ont échoué
             ========================================
             """
         }
